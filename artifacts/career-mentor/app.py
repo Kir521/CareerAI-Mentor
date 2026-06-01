@@ -108,7 +108,7 @@ def index():
     return render_template("index.html", careers=careers)
 
 
-@app.route("/api/roadmap", methods=["POST"])
+@app.route("/roadmap", methods=["POST"])
 def generate_roadmap():
     data = request.get_json()
     career_goal = data.get("career_goal", "").strip()

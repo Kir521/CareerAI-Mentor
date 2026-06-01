@@ -76,7 +76,7 @@ async function generateRoadmap() {
   resultsSection.style.display = "none";
 
   try {
-    const res = await fetch("/api/roadmap", {
+    const res = await fetch("/roadmap", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ career_goal: career })

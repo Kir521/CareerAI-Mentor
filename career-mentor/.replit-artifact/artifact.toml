@@ -1,0 +1,21 @@
+kind = "web"
+previewPath = "/"
+title = "AI Career Mentor"
+version = "1.0.0"
+id = "CareerMentor_Flask_App_1"
+
+[[services]]
+localPort = 5000
+name = "Flask App"
+paths = ["/"]
+
+[services.development]
+run = "python app.py"
+
+[services.production]
+
+[services.production.run]
+args = ["python", "app.py"]
+
+[services.production.run.env]
+PORT = "5000"

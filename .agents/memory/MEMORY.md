@@ -1,0 +1,1 @@
+- [Career Mentor Flask SaaS](career-mentor-flask.md) — Flask app at artifacts/career-mentor; SQLite in instance/; first user auto-admin; email verify in flash message (no SMTP needed).

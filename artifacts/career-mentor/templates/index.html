@@ -1,235 +1,294 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AI Career Mentor</title>
-  <link rel="stylesheet" href="/static/css/style.css" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
-</head>
-<body>
-  <div class="app-wrapper">
-    <!-- Sidebar -->
-    <aside class="sidebar">
-      <div class="sidebar-logo">
-        <div class="logo-icon">🎯</div>
-        <span class="logo-text">CareerAI</span>
+{% extends "base.html" %}
+{% block title %}AI Career Mentor — Your Personalized Career Roadmap{% endblock %}
+{% block content %}
+
+<!-- Hero -->
+<section class="hero">
+  <div class="hero-inner">
+    <div class="hero-badge">✨ Powered by Gemini AI</div>
+    <h1 class="hero-title">Your AI Career Mentor</h1>
+    <p class="hero-sub">Enter any career goal and get a complete personalized roadmap — skills, certifications, projects, and interview tips.</p>
+    <div class="search-card">
+      <div class="search-row">
+        <div class="search-input-wrap">
+          <span class="search-icon">🔍</span>
+          <input type="text" id="careerInput" class="search-input"
+                 placeholder="e.g. Software Engineer, Data Scientist, AI Engineer..."
+                 autocomplete="off" />
+          <div class="suggestions-box" id="suggestionsBox"></div>
+        </div>
+        <button class="btn-generate" id="generateBtn" onclick="generateRoadmap()">
+          <span>Generate Roadmap</span>
+          <span>→</span>
+        </button>
       </div>
-      <nav class="sidebar-nav">
-        <a href="#" class="nav-item active" data-section="home">
-          <span class="nav-icon">🏠</span><span>Dashboard</span>
-        </a>
-        <a href="#" class="nav-item" data-section="roadmap">
-          <span class="nav-icon">🗺️</span><span>Roadmap</span>
-        </a>
-        <a href="#" class="nav-item" data-section="skills">
-          <span class="nav-icon">💡</span><span>Skills</span>
-        </a>
-        <a href="#" class="nav-item" data-section="certifications">
-          <span class="nav-icon">🏆</span><span>Certifications</span>
-        </a>
-        <a href="#" class="nav-item" data-section="projects">
-          <span class="nav-icon">🔨</span><span>Projects</span>
-        </a>
-        <a href="#" class="nav-item" data-section="interview">
-          <span class="nav-icon">🎤</span><span>Interview Prep</span>
-        </a>
-      </nav>
-      <div class="sidebar-footer">
-        <div class="sidebar-badge">
-          <span class="badge-dot"></span>
-          <span>Powered by Gemini AI</span>
-        </div>
+      <div class="quick-chips">
+        <span class="chip-label">Quick picks:</span>
+        {% for career in careers %}
+        <button class="chip" onclick="selectCareer('{{ career }}')">{{ career }}</button>
+        {% endfor %}
       </div>
-    </aside>
+    </div>
+  </div>
+</section>
 
-    <!-- Main Content -->
-    <main class="main-content">
-      <!-- Header -->
-      <header class="top-bar">
-        <div class="top-bar-left">
-          <h1 class="page-title">AI Career Mentor</h1>
-          <p class="page-subtitle">Your personalized career roadmap, powered by AI</p>
-        </div>
-        <div class="top-bar-right">
-          <div class="user-pill">
-            <div class="user-avatar">👤</div>
-            <span>Student</span>
-          </div>
-        </div>
-      </header>
+<!-- Loading -->
+<div class="loading-overlay" id="loadingOverlay">
+  <div class="loading-card">
+    <div class="spinner"></div>
+    <h3>Generating your roadmap...</h3>
+    <p>Our AI is crafting a personalized career plan for you</p>
+  </div>
+</div>
 
-      <!-- Search / Goal Input -->
-      <section class="hero-section">
-        <div class="hero-card">
-          <h2>What's your career goal?</h2>
-          <p>Enter any career — our AI will generate a complete personalized roadmap just for you.</p>
-          <div class="search-row">
-            <div class="search-input-wrap">
-              <span class="search-icon">🔍</span>
-              <input
-                type="text"
-                id="careerInput"
-                class="search-input"
-                placeholder="e.g. Software Engineer, Data Scientist, AI Engineer..."
-                autocomplete="off"
-              />
-              <div class="suggestions-box" id="suggestionsBox"></div>
-            </div>
-            <button class="btn-generate" id="generateBtn" onclick="generateRoadmap()">
-              <span class="btn-text">Generate Roadmap</span>
-              <span class="btn-icon">→</span>
-            </button>
-          </div>
-          <div class="quick-chips">
-            <span class="chip-label">Quick select:</span>
-            {% for career in careers %}
-            <button class="chip" onclick="selectCareer('{{ career }}')">{{ career }}</button>
-            {% endfor %}
-          </div>
-        </div>
-      </section>
+<!-- Error -->
+<div class="error-banner-inline" id="errorBanner" style="display:none">
+  <span id="errorText"></span>
+  <button onclick="document.getElementById('errorBanner').style.display='none'">✕</button>
+</div>
 
-      <!-- Loading state -->
-      <div class="loading-overlay" id="loadingOverlay">
-        <div class="loading-card">
-          <div class="spinner"></div>
-          <h3>Generating your roadmap...</h3>
-          <p>Our AI is crafting a personalized career plan for you</p>
-        </div>
+<!-- Empty / feature highlight -->
+<section class="empty-section" id="emptyState">
+  <div class="feature-grid">
+    <div class="feature-card"><div class="fc-icon">🗺️</div><h3>Phase-by-Phase Roadmap</h3><p>A structured plan from beginner to job-ready with clear milestones and timelines.</p></div>
+    <div class="feature-card"><div class="fc-icon">💡</div><h3>Skills to Learn</h3><p>The exact skills employers look for in your target role, ordered by importance.</p></div>
+    <div class="feature-card"><div class="fc-icon">🏆</div><h3>Certifications</h3><p>Industry-recognized credentials to boost your resume and credibility.</p></div>
+    <div class="feature-card"><div class="fc-icon">🔨</div><h3>Project Ideas</h3><p>Hands-on projects to build a portfolio that gets you noticed by employers.</p></div>
+    <div class="feature-card"><div class="fc-icon">🎤</div><h3>Interview Prep</h3><p>Actionable tips to ace technical and behavioral interviews with confidence.</p></div>
+    <div class="feature-card"><div class="fc-icon">📄</div><h3>PDF Download</h3><p>Save and share your personalized roadmap as a professional PDF document.</p></div>
+  </div>
+</section>
+
+<!-- Results -->
+<section class="results-section" id="resultsSection" style="display:none">
+  <div class="career-header-card">
+    <div class="career-header-left">
+      <div class="career-badge" id="careerBadge">?</div>
+      <div>
+        <h2 id="careerTitle">Career Path</h2>
+        <p id="careerSummary"></p>
       </div>
-
-      <!-- Error banner -->
-      <div class="error-banner" id="errorBanner" style="display:none;">
-        <span id="errorText"></span>
-        <button onclick="dismissError()">✕</button>
-      </div>
-
-      <!-- Dashboard (initial empty state) -->
-      <section class="dashboard-empty" id="emptyState">
-        <div class="empty-grid">
-          <div class="empty-card">
-            <div class="empty-icon">🗺️</div>
-            <h3>Roadmap</h3>
-            <p>Phase-by-phase learning plan tailored to your goal</p>
-          </div>
-          <div class="empty-card">
-            <div class="empty-icon">💡</div>
-            <h3>Skills</h3>
-            <p>The exact skills employers look for in your target role</p>
-          </div>
-          <div class="empty-card">
-            <div class="empty-icon">🏆</div>
-            <h3>Certifications</h3>
-            <p>Certifications that boost your credibility and resume</p>
-          </div>
-          <div class="empty-card">
-            <div class="empty-icon">🎤</div>
-            <h3>Interview Prep</h3>
-            <p>Actionable tips to ace technical and behavioral interviews</p>
-          </div>
-        </div>
-        <p class="empty-hint">Enter your career goal above to get started ↑</p>
-      </section>
-
-      <!-- Results Dashboard -->
-      <section class="results-section" id="resultsSection" style="display:none;">
-        <!-- Career Header Card -->
-        <div class="career-header-card">
-          <div class="career-header-left">
-            <div class="career-badge" id="careerBadge">SE</div>
-            <div>
-              <h2 id="careerTitle">Career Path</h2>
-              <p id="careerSummary">Your personalized roadmap is ready.</p>
-            </div>
-          </div>
-          <div class="career-header-right">
-            <div class="source-tag" id="sourceTag">AI Generated</div>
-          </div>
-        </div>
-
-        <!-- Progress Stats Row -->
-        <div class="stats-row">
-          <div class="stat-card">
-            <div class="stat-icon">💡</div>
-            <div class="stat-info">
-              <span class="stat-num" id="statSkills">0</span>
-              <span class="stat-label">Skills to Learn</span>
-            </div>
-          </div>
-          <div class="stat-card">
-            <div class="stat-icon">🏆</div>
-            <div class="stat-info">
-              <span class="stat-num" id="statCerts">0</span>
-              <span class="stat-label">Certifications</span>
-            </div>
-          </div>
-          <div class="stat-card">
-            <div class="stat-icon">🔨</div>
-            <div class="stat-info">
-              <span class="stat-num" id="statProjects">0</span>
-              <span class="stat-label">Project Ideas</span>
-            </div>
-          </div>
-          <div class="stat-card">
-            <div class="stat-icon">📅</div>
-            <div class="stat-info">
-              <span class="stat-num" id="statPhases">0</span>
-              <span class="stat-label">Roadmap Phases</span>
-            </div>
-          </div>
-        </div>
-
-        <!-- Roadmap Timeline -->
-        <div class="section-block" id="section-roadmap">
-          <div class="section-header">
-            <h3><span>🗺️</span> Career Roadmap</h3>
-          </div>
-          <div class="roadmap-timeline" id="roadmapTimeline"></div>
-        </div>
-
-        <!-- Skills Grid -->
-        <div class="section-block" id="section-skills">
-          <div class="section-header">
-            <h3><span>💡</span> Skills to Master</h3>
-          </div>
-          <div class="skills-grid" id="skillsGrid"></div>
-        </div>
-
-        <!-- Certifications -->
-        <div class="section-block" id="section-certifications">
-          <div class="section-header">
-            <h3><span>🏆</span> Recommended Certifications</h3>
-          </div>
-          <div class="certs-list" id="certsList"></div>
-        </div>
-
-        <!-- Projects -->
-        <div class="section-block" id="section-projects">
-          <div class="section-header">
-            <h3><span>🔨</span> Project Ideas</h3>
-          </div>
-          <div class="projects-grid" id="projectsGrid"></div>
-        </div>
-
-        <!-- Interview Prep -->
-        <div class="section-block" id="section-interview">
-          <div class="section-header">
-            <h3><span>🎤</span> Interview Preparation</h3>
-          </div>
-          <div class="interview-list" id="interviewList"></div>
-        </div>
-
-        <!-- New Search CTA -->
-        <div class="cta-block">
-          <p>Want to explore another career?</p>
-          <button class="btn-secondary" onclick="resetSearch()">🔄 Start New Search</button>
-        </div>
-      </section>
-    </main>
+    </div>
+    <div class="career-header-right">
+      <span class="source-tag" id="sourceTag">AI Generated</span>
+      {% if current_user.is_authenticated %}
+      <button class="btn-save" id="saveBtn" onclick="saveRoadmap()">💾 Save Roadmap</button>
+      {% else %}
+      <a href="/login" class="btn-save-outline">🔐 Log in to save</a>
+      {% endif %}
+    </div>
   </div>
 
-  <script src="/static/js/main.js"></script>
-</body>
-</html>
+  <div class="stats-row" id="statsRow">
+    <div class="stat-card"><div class="stat-icon">💡</div><div class="stat-info"><span class="stat-num" id="statSkills">0</span><span class="stat-label">Skills</span></div></div>
+    <div class="stat-card"><div class="stat-icon">🏆</div><div class="stat-info"><span class="stat-num" id="statCerts">0</span><span class="stat-label">Certifications</span></div></div>
+    <div class="stat-card"><div class="stat-icon">🔨</div><div class="stat-info"><span class="stat-num" id="statProjects">0</span><span class="stat-label">Projects</span></div></div>
+    <div class="stat-card"><div class="stat-icon">📅</div><div class="stat-info"><span class="stat-num" id="statPhases">0</span><span class="stat-label">Phases</span></div></div>
+  </div>
+
+  <div class="section-block">
+    <div class="section-header"><h3>🗺️ Career Roadmap</h3></div>
+    <div class="roadmap-timeline" id="roadmapTimeline"></div>
+  </div>
+
+  <div class="section-block">
+    <div class="section-header"><h3>💡 Skills to Master</h3></div>
+    <div class="skills-grid" id="skillsGrid" style="padding:20px 24px"></div>
+  </div>
+
+  <div class="section-block">
+    <div class="section-header"><h3>🏆 Recommended Certifications</h3></div>
+    <div class="certs-list" id="certsList"></div>
+  </div>
+
+  <div class="section-block">
+    <div class="section-header"><h3>🔨 Project Ideas</h3></div>
+    <div class="projects-grid" id="projectsGrid"></div>
+  </div>
+
+  <div class="section-block">
+    <div class="section-header"><h3>🎤 Interview Preparation</h3></div>
+    <div class="interview-list" id="interviewList"></div>
+  </div>
+
+  <div class="cta-block">
+    <p>Want to explore a different career path?</p>
+    <button class="btn-secondary" onclick="resetSearch()">🔄 Start New Search</button>
+  </div>
+</section>
+
+<script>
+const CAREERS = {{ careers|tojson }};
+const PROJECT_ICONS = ['🚀','💻','🔬','🌐','📊','🔐','🤖','📱','🎨','📡'];
+let currentRoadmapData = null;
+let currentCareerGoal = '';
+
+const careerInput = document.getElementById('careerInput');
+const suggestionsBox = document.getElementById('suggestionsBox');
+const generateBtn = document.getElementById('generateBtn');
+const loadingOverlay = document.getElementById('loadingOverlay');
+const errorBanner = document.getElementById('errorBanner');
+const emptyState = document.getElementById('emptyState');
+const resultsSection = document.getElementById('resultsSection');
+
+careerInput.addEventListener('input', function () {
+  const val = careerInput.value.trim().toLowerCase();
+  if (!val) { hideSuggestions(); return; }
+  const matches = CAREERS.filter(c => c.toLowerCase().includes(val));
+  if (!matches.length) { hideSuggestions(); return; }
+  suggestionsBox.innerHTML = matches.map(m =>
+    `<div class="suggestion-item" onclick="selectCareer('${m}')">${m}</div>`
+  ).join('');
+  suggestionsBox.style.display = 'block';
+});
+
+document.addEventListener('click', function (e) {
+  if (!e.target.closest('.search-input-wrap')) hideSuggestions();
+});
+
+careerInput.addEventListener('keydown', function (e) {
+  if (e.key === 'Enter') { hideSuggestions(); generateRoadmap(); }
+});
+
+function hideSuggestions() { suggestionsBox.style.display = 'none'; }
+
+function selectCareer(career) {
+  careerInput.value = career;
+  hideSuggestions();
+  generateRoadmap();
+}
+
+function showError(msg) {
+  document.getElementById('errorText').textContent = msg;
+  errorBanner.style.display = 'flex';
+}
+
+function setLoading(on) {
+  loadingOverlay.style.display = on ? 'flex' : 'none';
+  generateBtn.disabled = on;
+}
+
+async function generateRoadmap() {
+  const career = careerInput.value.trim();
+  if (!career) { showError('Please enter a career goal first.'); return; }
+  errorBanner.style.display = 'none';
+  setLoading(true);
+  emptyState.style.display = 'none';
+  resultsSection.style.display = 'none';
+  const saveBtn = document.getElementById('saveBtn');
+  if (saveBtn) {
+    saveBtn.textContent = '💾 Save Roadmap';
+    saveBtn.style.background = '';
+    saveBtn.style.color = '';
+    saveBtn.disabled = false;
+  }
+
+  try {
+    const res = await fetch('/roadmap', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ career_goal: career })
+    });
+    if (!res.ok) throw new Error('Server error ' + res.status);
+    const data = await res.json();
+    if (data.error) throw new Error(data.error);
+    currentRoadmapData = data;
+    currentCareerGoal = career;
+    renderResults(data);
+  } catch (err) {
+    showError('Failed to generate roadmap: ' + err.message);
+    emptyState.style.display = 'block';
+  } finally {
+    setLoading(false);
+  }
+}
+
+function resetSearch() {
+  resultsSection.style.display = 'none';
+  emptyState.style.display = 'block';
+  careerInput.value = '';
+  currentRoadmapData = null;
+  careerInput.focus();
+}
+
+function getInitials(str) {
+  return (str || '').split(' ').map(w => w[0] || '').join('').substring(0, 2).toUpperCase() || '?';
+}
+
+function renderResults(data) {
+  document.getElementById('careerTitle').textContent = data.career || 'Your Career Path';
+  document.getElementById('careerSummary').textContent = data.summary || '';
+  document.getElementById('careerBadge').textContent = getInitials(data.career || 'CP');
+  const tag = document.getElementById('sourceTag');
+  if (tag) tag.textContent = data.source === 'ai' ? '✨ AI Generated' : '📋 Curated Plan';
+
+  const skills = data.skills || [], certs = data.certifications || [];
+  const projects = data.projects || [], tips = data.interview_tips || [];
+  const roadmap = data.roadmap || [];
+
+  document.getElementById('statSkills').textContent = skills.length;
+  document.getElementById('statCerts').textContent = certs.length;
+  document.getElementById('statProjects').textContent = projects.length;
+  document.getElementById('statPhases').textContent = roadmap.length;
+
+  document.getElementById('roadmapTimeline').innerHTML = roadmap.map((phase, i) => `
+    <div class="roadmap-phase">
+      <div class="phase-connector">
+        <div class="phase-dot">${i + 1}</div>
+        ${i < roadmap.length - 1 ? '<div class="phase-line"></div>' : ''}
+      </div>
+      <div class="phase-content">
+        <div class="phase-title">${phase.phase || ''}</div>
+        <div class="phase-tasks">
+          ${(phase.tasks || []).map(t => `
+            <div class="phase-task">
+              <div class="task-check" onclick="this.classList.toggle('checked')"></div>
+              <span>${t}</span>
+            </div>`).join('')}
+        </div>
+      </div>
+    </div>`).join('');
+
+  document.getElementById('skillsGrid').innerHTML = skills.map(s =>
+    `<div class="skill-tag"><div class="skill-dot"></div>${s}</div>`).join('');
+
+  document.getElementById('certsList').innerHTML = certs.map((c, i) =>
+    `<div class="cert-item"><div class="cert-num">${i + 1}</div><div class="cert-name">${c}</div><div class="cert-arrow">→</div></div>`).join('');
+
+  document.getElementById('projectsGrid').innerHTML = projects.map((p, i) =>
+    `<div class="project-card"><div class="project-icon">${PROJECT_ICONS[i % PROJECT_ICONS.length]}</div><div class="project-title">${p}</div><span class="project-tag">Portfolio Project</span></div>`).join('');
+
+  document.getElementById('interviewList').innerHTML = tips.map((t, i) =>
+    `<div class="interview-item"><div class="interview-num">${i + 1}</div><div class="interview-text">${t}</div></div>`).join('');
+
+  resultsSection.style.display = 'flex';
+  resultsSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+async function saveRoadmap() {
+  if (!currentRoadmapData || !currentCareerGoal) return;
+  const btn = document.getElementById('saveBtn');
+  btn.disabled = true;
+  btn.textContent = 'Saving...';
+  try {
+    const res = await fetch('/save-roadmap', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ career_goal: currentCareerGoal, roadmap_data: currentRoadmapData })
+    });
+    const data = await res.json();
+    if (data.success) {
+      btn.textContent = '✓ Saved! Redirecting...';
+      btn.style.background = 'linear-gradient(135deg,#10b981,#34d399)';
+      setTimeout(() => { window.location.href = '/roadmap/' + data.roadmap_id; }, 800);
+    } else {
+      btn.textContent = '💾 Save Roadmap';
+      btn.disabled = false;
+    }
+  } catch (e) {
+    btn.textContent = '💾 Save Roadmap';
+    btn.disabled = false;
+  }
+}
+</script>
+{% endblock %}

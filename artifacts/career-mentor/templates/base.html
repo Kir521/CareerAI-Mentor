@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}AI Career Mentor{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/css/style.css" />
+  <link rel="icon" href="/static/favicon.svg" type="image/svg+xml" />
+  {% block extra_css %}{% endblock %}
+  <script>
+    (function() {
+      var t = localStorage.getItem('theme') || 'dark';
+      document.documentElement.setAttribute('data-theme', t);
+    })();
+  </script>
+</head>
+<body>
+  <nav class="navbar">
+    <div class="navbar-container">
+      <div class="navbar-brand">
+        <a href="/" class="brand-link">
+          <span class="brand-icon">🎯</span>
+          <span class="brand-name">CareerAI</span>
+        </a>
+        <button class="hamburger" id="hamburger" aria-label="Toggle menu">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+      <div class="navbar-menu" id="navMenu">
+        <div class="nav-links">
+          <a href="/" class="nav-link{% if request.endpoint == 'index' %} active{% endif %}">Home</a>
+          {% if current_user.is_authenticated %}
+          <a href="/dashboard" class="nav-link{% if request.endpoint == 'dashboard' %} active{% endif %}">Dashboard</a>
+          {% if current_user.is_admin %}
+          <a href="/admin" class="nav-link{% if request.endpoint == 'admin_panel' %} active{% endif %}">Admin</a>
+          {% endif %}
+          {% endif %}
+        </div>
+        <div class="nav-actions">
+          <button class="theme-toggle" id="themeToggle" title="Toggle dark/light mode">
+            <span class="theme-icon-dark">🌙</span>
+            <span class="theme-icon-light">☀️</span>
+          </button>
+          {% if current_user.is_authenticated %}
+          <div class="user-menu" id="userMenu">
+            <button class="user-trigger" id="userTrigger">
+              <div class="user-avatar-pill">{{ current_user.username[0]|upper }}</div>
+              <span class="user-name-pill">{{ current_user.username }}</span>
+              <span>▾</span>
+            </button>
+            <div class="user-dropdown" id="userDropdown">
+              <div class="dropdown-header">
+                <div class="dropdown-name">{{ current_user.username }}</div>
+                <div class="dropdown-email">{{ current_user.email }}</div>
+                {% if current_user.is_admin %}<span class="badge-admin">Admin</span>{% endif %}
+                {% if not current_user.is_verified %}<span class="badge-unverified">Unverified</span>{% endif %}
+              </div>
+              <div class="dropdown-divider"></div>
+              <a href="/dashboard" class="dropdown-item">📊 My Dashboard</a>
+              {% if current_user.is_admin %}<a href="/admin" class="dropdown-item">⚙️ Admin Panel</a>{% endif %}
+              <div class="dropdown-divider"></div>
+              <a href="/logout" class="dropdown-item logout-item">🚪 Sign Out</a>
+            </div>
+          </div>
+          {% else %}
+          <a href="/login" class="btn-nav-outline">Log In</a>
+          <a href="/signup" class="btn-nav-primary">Sign Up Free</a>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+    <div class="flash-container">
+      {% for category, message in messages %}
+      <div class="flash flash-{{ category }}">
+        <span class="flash-icon">{% if category == 'success' %}✓{% elif category == 'error' %}✕{% elif category == 'verify' %}✉{% elif category == 'warning' %}⚠{% else %}ℹ{% endif %}</span>
+        <span class="flash-msg">{{ message|safe }}</span>
+        <button class="flash-close" onclick="this.parentElement.remove()">✕</button>
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+  {% endwith %}
+
+  {% if current_user.is_authenticated and not current_user.is_verified %}
+  <div class="verify-banner" id="verifyBanner">
+    <span>✉ Verify your email to unlock all features. <a href="/resend-verification" class="verify-link">Send link →</a></span>
+    <button onclick="document.getElementById('verifyBanner').remove()">✕</button>
+  </div>
+  {% endif %}
+
+  <main class="main-wrapper {% block main_class %}{% endblock %}">
+    {% block content %}{% endblock %}
+  </main>
+
+  <script src="/static/js/main.js"></script>
+  {% block extra_js %}{% endblock %}
+</body>
+</html>

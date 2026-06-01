@@ -1,0 +1,188 @@
+{% extends "base.html" %}
+{% block title %}{{ rm.career_goal }} — AI Career Mentor{% endblock %}
+{% block content %}
+<div class="page-container">
+  <!-- Header -->
+  <div class="rv-header">
+    <a href="/dashboard" class="back-link">← Dashboard</a>
+    <div class="rv-title-row">
+      <div class="rv-badge">{{ rm.career_goal[:2]|upper }}</div>
+      <div>
+        <h1>{{ rm.career_goal }}</h1>
+        <p class="rv-date">Saved on {{ rm.created_at.strftime('%B %d, %Y') }}</p>
+      </div>
+      <div class="rv-actions">
+        <a href="/download-pdf/{{ rm.id }}" class="btn-sm-outline" target="_blank">⬇ Download PDF</a>
+        <form method="POST" action="/roadmap/{{ rm.id }}/delete" class="inline-form"
+              onsubmit="return confirm('Delete this roadmap permanently?')">
+          <button type="submit" class="btn-sm-danger">Delete</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Progress bar -->
+  <div class="progress-card" id="progressCard">
+    <div class="progress-top">
+      <div>
+        <div class="progress-title">Your Progress</div>
+        <div class="progress-sub" id="progressSub">{{ completed }} of {{ total }} tasks completed</div>
+      </div>
+      <div class="progress-pct" id="progressPct">{{ pct }}%</div>
+    </div>
+    <div class="progress-track progress-track-lg">
+      <div class="progress-fill" id="progressFill" style="width: {{ pct }}%"></div>
+    </div>
+    {% if pct == 100 %}
+    <div class="congrats-banner">🎉 Congratulations! You've completed this roadmap!</div>
+    {% endif %}
+  </div>
+
+  {% if data.summary %}
+  <div class="summary-card">
+    <p>{{ data.summary }}</p>
+  </div>
+  {% endif %}
+
+  <!-- Roadmap Phases -->
+  {% if data.roadmap %}
+  <div class="section-block">
+    <div class="section-header"><h3>🗺️ Career Roadmap</h3></div>
+    <div class="roadmap-timeline">
+      {% for phase in data.roadmap %}
+      <div class="roadmap-phase">
+        <div class="phase-connector">
+          <div class="phase-dot">{{ loop.index }}</div>
+          {% if not loop.last %}<div class="phase-line"></div>{% endif %}
+        </div>
+        <div class="phase-content">
+          <div class="phase-title">{{ phase.phase }}</div>
+          <div class="phase-tasks">
+            {% for task in phase.tasks %}
+            <div class="phase-task">
+              <div class="task-check {% if [loop.index0, loop.index0] in [] %}checked{% endif %}"
+                   data-phase="{{ loop.index0 }}"
+                   data-task="{{ loop.index0 }}"
+                   data-roadmap="{{ rm.id }}"
+                   onclick="toggleTask(this)"></div>
+              <span>{{ task }}</span>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- Skills -->
+  {% if data.skills %}
+  <div class="section-block">
+    <div class="section-header"><h3>💡 Skills to Master</h3></div>
+    <div class="skills-grid" style="padding:20px 24px">
+      {% for skill in data.skills %}
+      <div class="skill-tag"><div class="skill-dot"></div>{{ skill }}</div>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- Certifications -->
+  {% if data.certifications %}
+  <div class="section-block">
+    <div class="section-header"><h3>🏆 Recommended Certifications</h3></div>
+    <div class="certs-list">
+      {% for cert in data.certifications %}
+      <div class="cert-item">
+        <div class="cert-num">{{ loop.index }}</div>
+        <div class="cert-name">{{ cert }}</div>
+        <div class="cert-arrow">→</div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- Projects -->
+  {% if data.projects %}
+  <div class="section-block">
+    <div class="section-header"><h3>🔨 Project Ideas</h3></div>
+    <div class="projects-grid">
+      {% for project in data.projects %}
+      <div class="project-card">
+        <div class="project-icon">{{ ['🚀','💻','🔬','🌐','📊','🔐','🤖','📱'][loop.index0 % 8] }}</div>
+        <div class="project-title">{{ project }}</div>
+        <span class="project-tag">Portfolio Project</span>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- Interview Tips -->
+  {% if data.interview_tips %}
+  <div class="section-block">
+    <div class="section-header"><h3>🎤 Interview Preparation</h3></div>
+    <div class="interview-list">
+      {% for tip in data.interview_tips %}
+      <div class="interview-item">
+        <div class="interview-num">{{ loop.index }}</div>
+        <div class="interview-text">{{ tip }}</div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+</div>
+
+<script>
+const ROADMAP_ID = {{ rm.id }};
+const completedList = {{ completed_list|tojson }};
+
+document.addEventListener('DOMContentLoaded', function() {
+  // Restore task check states
+  const checks = document.querySelectorAll('.task-check');
+  checks.forEach(function(el) {
+    const phase = parseInt(el.dataset.phase);
+    const task = parseInt(el.dataset.task);
+    const isCompleted = completedList.some(function(p) { return p[0] === phase && p[1] === task; });
+    if (isCompleted) el.classList.add('checked');
+  });
+});
+
+function toggleTask(el) {
+  const isNowChecked = !el.classList.contains('checked');
+  el.classList.toggle('checked');
+
+  // Fix: get correct phase/task from the outer loop indices
+  const phaseEl = el.closest('.roadmap-phase');
+  const allPhases = document.querySelectorAll('.roadmap-phase');
+  let phaseIdx = 0;
+  allPhases.forEach(function(p, i) { if (p === phaseEl) phaseIdx = i; });
+
+  const taskEl = el.closest('.phase-task');
+  const allTasks = phaseEl.querySelectorAll('.phase-task');
+  let taskIdx = 0;
+  allTasks.forEach(function(t, i) { if (t === taskEl) taskIdx = i; });
+
+  fetch('/api/progress/' + ROADMAP_ID + '/update', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ phase_index: phaseIdx, task_index: taskIdx, is_completed: isNowChecked })
+  })
+  .then(function(r) { return r.json(); })
+  .then(function(data) {
+    document.getElementById('progressPct').textContent = data.pct + '%';
+    document.getElementById('progressFill').style.width = data.pct + '%';
+    document.getElementById('progressSub').textContent = data.completed + ' of ' + data.total + ' tasks completed';
+    if (data.pct === 100 && !document.querySelector('.congrats-banner')) {
+      var b = document.createElement('div');
+      b.className = 'congrats-banner';
+      b.textContent = '🎉 Congratulations! You\'ve completed this roadmap!';
+      document.getElementById('progressCard').appendChild(b);
+    }
+  });
+}
+</script>
+{% endblock %}

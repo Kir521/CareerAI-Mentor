@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — AI Career Mentor{% endblock %}
+{% block content %}
+<div class="page-container">
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">My Dashboard</h1>
+      <p class="page-sub">Track your career journey and saved roadmaps</p>
+    </div>
+    <a href="/" class="btn-accent">+ New Roadmap</a>
+  </div>
+
+  <!-- Stats -->
+  <div class="stats-grid">
+    <div class="stat-tile">
+      <div class="stat-tile-icon">🗺️</div>
+      <div class="stat-tile-num">{{ roadmaps|length }}</div>
+      <div class="stat-tile-label">Saved Roadmaps</div>
+    </div>
+    <div class="stat-tile">
+      <div class="stat-tile-icon">✅</div>
+      <div class="stat-tile-num">{{ completed_tasks }}</div>
+      <div class="stat-tile-label">Tasks Completed</div>
+    </div>
+    <div class="stat-tile">
+      <div class="stat-tile-icon">📋</div>
+      <div class="stat-tile-num">{{ total_tasks }}</div>
+      <div class="stat-tile-label">Total Tasks</div>
+    </div>
+    <div class="stat-tile">
+      <div class="stat-tile-icon">📈</div>
+      <div class="stat-tile-num">{{ overall_pct }}%</div>
+      <div class="stat-tile-label">Overall Progress</div>
+    </div>
+  </div>
+
+  <!-- Progress bar -->
+  {% if total_tasks > 0 %}
+  <div class="overall-progress-card">
+    <div class="op-header">
+      <span>Overall Career Progress</span>
+      <span class="op-pct">{{ overall_pct }}%</span>
+    </div>
+    <div class="progress-track">
+      <div class="progress-fill" style="width: {{ overall_pct }}%"></div>
+    </div>
+    <div class="op-detail">{{ completed_tasks }} of {{ total_tasks }} tasks completed across all roadmaps</div>
+  </div>
+  {% endif %}
+
+  <!-- Roadmaps -->
+  <div class="section-heading">
+    <h2>Your Roadmaps</h2>
+    <span class="section-count">{{ roadmaps|length }}</span>
+  </div>
+
+  {% if roadmaps %}
+  <div class="roadmap-cards">
+    {% for rm in roadmaps %}
+    {% set completed, total, pct = rm.get_progress() %}
+    <div class="roadmap-card">
+      <div class="rc-header">
+        <div class="rc-badge">{{ rm.career_goal[:2]|upper }}</div>
+        <div class="rc-meta">
+          <div class="rc-title">{{ rm.career_goal }}</div>
+          <div class="rc-date">{{ rm.created_at.strftime('%b %d, %Y') }}</div>
+        </div>
+        <div class="rc-pct {% if pct == 100 %}pct-done{% endif %}">{{ pct }}%</div>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill {% if pct == 100 %}progress-done{% endif %}" style="width: {{ pct }}%"></div>
+      </div>
+      <div class="rc-stats">
+        <span>{{ completed }}/{{ total }} tasks done</span>
+        {% if pct == 100 %}<span class="completed-badge">🎉 Complete!</span>{% endif %}
+      </div>
+      <div class="rc-actions">
+        <a href="/roadmap/{{ rm.id }}" class="btn-sm-primary">View & Track</a>
+        <a href="/download-pdf/{{ rm.id }}" class="btn-sm-outline" target="_blank">⬇ PDF</a>
+        <form method="POST" action="/roadmap/{{ rm.id }}/delete" class="inline-form"
+              onsubmit="return confirm('Delete this roadmap?')">
+          <button type="submit" class="btn-sm-danger">Delete</button>
+        </form>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <div class="empty-icon">🗺️</div>
+    <h3>No roadmaps yet</h3>
+    <p>Generate your first AI career roadmap to get started.</p>
+    <a href="/" class="btn-accent">Generate a Roadmap</a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

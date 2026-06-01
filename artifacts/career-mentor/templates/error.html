@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}{{ code }} — AI Career Mentor{% endblock %}
+{% block content %}
+<div class="error-page">
+  <div class="error-code">{{ code }}</div>
+  <h1>{{ msg }}</h1>
+  <p>{{ detail }}</p>
+  <a href="/" class="btn-auth" style="display:inline-block;text-decoration:none;margin-top:16px;">← Go Home</a>
+</div>
+{% endblock %}

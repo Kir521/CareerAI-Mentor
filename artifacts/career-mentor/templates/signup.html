@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Sign Up — AI Career Mentor{% endblock %}
+{% block main_class %}auth-wrapper{% endblock %}
+{% block content %}
+<div class="auth-card">
+  <div class="auth-header">
+    <div class="auth-logo">🎯</div>
+    <h1>Create your account</h1>
+    <p>Start your AI-powered career journey today</p>
+  </div>
+  <form method="POST" action="/signup" class="auth-form" novalidate>
+    <div class="form-group">
+      <label for="username">Username</label>
+      <input type="text" id="username" name="username" value="{{ username or '' }}"
+             placeholder="e.g. john_doe" required autocomplete="username"
+             minlength="3" maxlength="30" />
+    </div>
+    <div class="form-group">
+      <label for="email">Email address</label>
+      <input type="email" id="email" name="email" value="{{ email or '' }}"
+             placeholder="you@example.com" required autocomplete="email" />
+    </div>
+    <div class="form-group">
+      <label for="password">Password <span class="label-hint">(min 6 characters)</span></label>
+      <div class="input-with-toggle">
+        <input type="password" id="password" name="password"
+               placeholder="Create a strong password" required autocomplete="new-password" minlength="6" />
+        <button type="button" class="pw-toggle" onclick="togglePw('password', this)">👁</button>
+      </div>
+    </div>
+    <div class="form-group">
+      <label for="confirm_password">Confirm password</label>
+      <div class="input-with-toggle">
+        <input type="password" id="confirm_password" name="confirm_password"
+               placeholder="Re-enter your password" required autocomplete="new-password" />
+        <button type="button" class="pw-toggle" onclick="togglePw('confirm_password', this)">👁</button>
+      </div>
+    </div>
+    <button type="submit" class="btn-auth">Create Account →</button>
+  </form>
+  <div class="auth-perks">
+    <div class="perk"><span>✓</span> Free AI roadmaps for any career</div>
+    <div class="perk"><span>✓</span> Save & track your progress</div>
+    <div class="perk"><span>✓</span> Download roadmaps as PDF</div>
+  </div>
+  <div class="auth-footer">
+    Already have an account? <a href="/login">Log in</a>
+  </div>
+</div>
+{% endblock %}

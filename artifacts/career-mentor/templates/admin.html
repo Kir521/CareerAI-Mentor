@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+{% block title %}Admin Panel — AI Career Mentor{% endblock %}
+{% block content %}
+<div class="page-container">
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">⚙️ Admin Panel</h1>
+      <p class="page-sub">Manage users and platform activity</p>
+    </div>
+  </div>
+
+  <!-- Stats -->
+  <div class="stats-grid">
+    <div class="stat-tile">
+      <div class="stat-tile-icon">👥</div>
+      <div class="stat-tile-num">{{ users|length }}</div>
+      <div class="stat-tile-label">Total Users</div>
+    </div>
+    <div class="stat-tile">
+      <div class="stat-tile-icon">🗺️</div>
+      <div class="stat-tile-num">{{ total_roadmaps }}</div>
+      <div class="stat-tile-label">Total Roadmaps</div>
+    </div>
+    <div class="stat-tile">
+      <div class="stat-tile-icon">✅</div>
+      <div class="stat-tile-num">{{ total_tasks_done }}</div>
+      <div class="stat-tile-label">Tasks Completed</div>
+    </div>
+    <div class="stat-tile">
+      <div class="stat-tile-icon">📊</div>
+      <div class="stat-tile-num">{{ ((total_tasks_done / total_tasks * 100)|int if total_tasks > 0 else 0) }}%</div>
+      <div class="stat-tile-label">Completion Rate</div>
+    </div>
+  </div>
+
+  <!-- Users table -->
+  <div class="section-heading">
+    <h2>All Users</h2>
+    <span class="section-count">{{ users|length }}</span>
+  </div>
+
+  <div class="admin-table-wrap">
+    <table class="admin-table">
+      <thead>
+        <tr>
+          <th>User</th>
+          <th>Email</th>
+          <th>Joined</th>
+          <th>Roadmaps</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for user in users %}
+        <tr class="{% if user.id == current_user.id %}row-self{% endif %}">
+          <td>
+            <div class="user-cell">
+              <div class="user-avatar-sm">{{ user.username[0]|upper }}</div>
+              <div>
+                <div class="user-cell-name">{{ user.username }}</div>
+                {% if user.id == current_user.id %}<div class="you-label">You</div>{% endif %}
+              </div>
+            </div>
+          </td>
+          <td class="email-cell">{{ user.email }}</td>
+          <td class="date-cell">{{ user.created_at.strftime('%b %d, %Y') }}</td>
+          <td class="center-cell">{{ user.roadmap_count }}</td>
+          <td>
+            <div class="badge-row">
+              {% if user.is_admin %}<span class="badge-admin">Admin</span>{% endif %}
+              {% if user.is_verified %}
+                <span class="badge-verified">Verified</span>
+              {% else %}
+                <span class="badge-unverified">Unverified</span>
+              {% endif %}
+            </div>
+          </td>
+          <td>
+            {% if user.id != current_user.id %}
+            <div class="action-row">
+              <form method="POST" action="/admin/users/{{ user.id }}/toggle-admin" class="inline-form">
+                <button type="submit" class="btn-xs {% if user.is_admin %}btn-xs-warning{% else %}btn-xs-accent{% endif %}">
+                  {% if user.is_admin %}Revoke Admin{% else %}Make Admin{% endif %}
+                </button>
+              </form>
+              <form method="POST" action="/admin/users/{{ user.id }}/toggle-verify" class="inline-form">
+                <button type="submit" class="btn-xs btn-xs-outline">
+                  {% if user.is_verified %}Unverify{% else %}Verify{% endif %}
+                </button>
+              </form>
+              <form method="POST" action="/admin/users/{{ user.id }}/delete" class="inline-form"
+                    onsubmit="return confirm('Delete {{ user.username }}? This cannot be undone.')">
+                <button type="submit" class="btn-xs btn-xs-danger">Delete</button>
+              </form>
+            </div>
+            {% else %}
+            <span class="action-self">—</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

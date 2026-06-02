@@ -166,7 +166,7 @@ function toggleTask(el) {
   let taskIdx = 0;
   allTasks.forEach(function(t, i) { if (t === taskEl) taskIdx = i; });
 
-  fetch('/api/progress/' + ROADMAP_ID + '/update', {
+  fetch('/progress/' + ROADMAP_ID + '/update', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ phase_index: phaseIdx, task_index: taskIdx, is_completed: isNowChecked })

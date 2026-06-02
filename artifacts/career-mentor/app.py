@@ -441,7 +441,7 @@ def delete_roadmap(roadmap_id):
     return redirect(url_for('dashboard'))
 
 
-@app.route('/api/progress/<int:roadmap_id>/update', methods=['POST'])
+@app.route('/progress/<int:roadmap_id>/update', methods=['POST'])
 @login_required
 def update_progress(roadmap_id):
     rm = Roadmap.query.filter_by(id=roadmap_id, user_id=current_user.id).first_or_404()

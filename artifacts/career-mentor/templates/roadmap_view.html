@@ -45,11 +45,11 @@
   {% endif %}
 
   <!-- Roadmap Phases -->
-  {% if data.roadmap %}
+  {% if indexed_phases %}
   <div class="section-block">
     <div class="section-header"><h3>🗺️ Career Roadmap</h3></div>
     <div class="roadmap-timeline">
-      {% for phase in data.roadmap %}
+      {% for phase in indexed_phases %}
       <div class="roadmap-phase">
         <div class="phase-connector">
           <div class="phase-dot">{{ loop.index }}</div>
@@ -60,12 +60,12 @@
           <div class="phase-tasks">
             {% for task in phase.tasks %}
             <div class="phase-task">
-              <div class="task-check {% if [loop.index0, loop.index0] in [] %}checked{% endif %}"
-                   data-phase="{{ loop.index0 }}"
-                   data-task="{{ loop.index0 }}"
+              <div class="task-check {% if task.done %}checked{% endif %}"
+                   data-phase="{{ phase.idx }}"
+                   data-task="{{ task.idx }}"
                    data-roadmap="{{ rm.id }}"
                    onclick="toggleTask(this)"></div>
-              <span>{{ task }}</span>
+              <span>{{ task.name }}</span>
             </div>
             {% endfor %}
           </div>
@@ -138,33 +138,13 @@
 
 <script>
 const ROADMAP_ID = {{ rm.id }};
-const completedList = {{ completed_list|tojson }};
-
-document.addEventListener('DOMContentLoaded', function() {
-  // Restore task check states
-  const checks = document.querySelectorAll('.task-check');
-  checks.forEach(function(el) {
-    const phase = parseInt(el.dataset.phase);
-    const task = parseInt(el.dataset.task);
-    const isCompleted = completedList.some(function(p) { return p[0] === phase && p[1] === task; });
-    if (isCompleted) el.classList.add('checked');
-  });
-});
 
 function toggleTask(el) {
   const isNowChecked = !el.classList.contains('checked');
   el.classList.toggle('checked');
 
-  // Fix: get correct phase/task from the outer loop indices
-  const phaseEl = el.closest('.roadmap-phase');
-  const allPhases = document.querySelectorAll('.roadmap-phase');
-  let phaseIdx = 0;
-  allPhases.forEach(function(p, i) { if (p === phaseEl) phaseIdx = i; });
-
-  const taskEl = el.closest('.phase-task');
-  const allTasks = phaseEl.querySelectorAll('.phase-task');
-  let taskIdx = 0;
-  allTasks.forEach(function(t, i) { if (t === taskEl) taskIdx = i; });
+  const phaseIdx = parseInt(el.dataset.phase);
+  const taskIdx  = parseInt(el.dataset.task);
 
   fetch('/progress/' + ROADMAP_ID + '/update', {
     method: 'POST',
@@ -182,6 +162,10 @@ function toggleTask(el) {
       b.textContent = '🎉 Congratulations! You\'ve completed this roadmap!';
       document.getElementById('progressCard').appendChild(b);
     }
+    sessionStorage.setItem('dashboardStale', '1');
+  })
+  .catch(function() {
+    el.classList.toggle('checked');
   });
 }
 </script>

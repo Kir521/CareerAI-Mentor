@@ -422,11 +422,29 @@ def view_roadmap(roadmap_id):
     rm = Roadmap.query.filter_by(id=roadmap_id, user_id=current_user.id).first_or_404()
     data = rm.get_data()
     progress_records = TaskProgress.query.filter_by(roadmap_id=roadmap_id).all()
-    completed_list = [[p.phase_index, p.task_index] for p in progress_records if p.is_completed]
+    completed_set = {(p.phase_index, p.task_index) for p in progress_records if p.is_completed}
     completed, total, pct = rm.get_progress()
+
+    # Pre-process phases and tasks with explicit indices so the template
+    # never needs to rely on nested Jinja2 loop scoping.
+    indexed_phases = []
+    for ph_idx, phase in enumerate(data.get('roadmap', [])):
+        indexed_tasks = []
+        for tk_idx, task_name in enumerate(phase.get('tasks', [])):
+            indexed_tasks.append({
+                'idx': tk_idx,
+                'name': task_name,
+                'done': (ph_idx, tk_idx) in completed_set,
+            })
+        indexed_phases.append({
+            'idx': ph_idx,
+            'phase': phase.get('phase', ''),
+            'tasks': indexed_tasks,
+        })
+
     return render_template('roadmap_view.html',
         rm=rm, data=data,
-        completed_list=completed_list,
+        indexed_phases=indexed_phases,
         completed=completed, total=total, pct=pct
     )
 

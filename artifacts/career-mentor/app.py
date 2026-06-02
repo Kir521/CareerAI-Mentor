@@ -293,13 +293,10 @@ def signup():
         db.session.commit()
 
         token = generate_token(email)
-        verify_url = url_for('verify_email', token=token, _external=True)
-        flash(f'Account created! Click to verify your email: <a href="{verify_url}" class="flash-link">Verify Email</a>', 'verify')
-
         login_user(user)
         if is_first:
             flash('You are the first user and have been granted admin privileges.', 'success')
-        return redirect(url_for('dashboard'))
+        return redirect(url_for('verify_pending'))
 
     return render_template('signup.html')
 
@@ -334,6 +331,16 @@ def logout():
     return redirect(url_for('index'))
 
 
+@app.route('/verify-email-pending')
+@login_required
+def verify_pending():
+    if current_user.is_verified:
+        return redirect(url_for('dashboard'))
+    token = generate_token(current_user.email)
+    verify_url = url_for('verify_email', token=token, _external=True)
+    return render_template('verify_pending.html', verify_url=verify_url, email=current_user.email)
+
+
 @app.route('/verify-email/<token>')
 def verify_email(token):
     email = verify_token(token)
@@ -343,11 +350,13 @@ def verify_email(token):
     user = User.query.filter_by(email=email).first()
     if user:
         if user.is_verified:
-            flash('Your email is already verified.', 'info')
+            flash('Your email is already verified! You can log in.', 'info')
         else:
             user.is_verified = True
             db.session.commit()
-            flash('Email verified successfully!', 'success')
+            login_user(user)
+            flash(f'Email verified! Welcome, {user.username}!', 'success')
+            return redirect(url_for('dashboard'))
     return redirect(url_for('login'))
 
 
@@ -357,10 +366,7 @@ def resend_verification():
     if current_user.is_verified:
         flash('Your email is already verified.', 'info')
         return redirect(url_for('dashboard'))
-    token = generate_token(current_user.email)
-    verify_url = url_for('verify_email', token=token, _external=True)
-    flash(f'New verification link: <a href="{verify_url}" class="flash-link">Verify Email</a>', 'verify')
-    return redirect(url_for('dashboard'))
+    return redirect(url_for('verify_pending'))
 
 # ── Main routes ──────────────────────────────────────────────────────────
 

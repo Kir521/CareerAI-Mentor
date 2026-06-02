@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Verify Your Email — AI Career Mentor{% endblock %}
+{% block content %}
+<div class="page-container" style="max-width:600px;margin:60px auto;">
+  <div class="auth-card" style="text-align:center;padding:48px 40px;">
+
+    <div style="font-size:64px;margin-bottom:16px;">✉️</div>
+    <h1 style="font-size:1.8rem;font-weight:700;margin-bottom:8px;">Verify your email</h1>
+    <p style="color:var(--text-muted);margin-bottom:32px;">
+      One quick step — click the button below to verify <strong>{{ email }}</strong> and unlock your account.
+    </p>
+
+    <a href="{{ verify_url }}" class="btn-accent" style="display:inline-block;padding:14px 36px;font-size:1rem;border-radius:10px;text-decoration:none;margin-bottom:24px;">
+      ✓ Verify My Email
+    </a>
+
+    <div class="verify-note">
+      <p style="font-size:0.85rem;color:var(--text-muted);margin-bottom:0;">
+        This link is valid for <strong>24 hours</strong>. If you need a new one,
+        <a href="/verify-email-pending" style="color:var(--accent);">click here to refresh it</a>.
+      </p>
+    </div>
+
+    <hr style="border:none;border-top:1px solid var(--border);margin:28px 0;">
+
+    <div style="background:var(--surface2);border-radius:10px;padding:16px 20px;text-align:left;">
+      <p style="font-size:0.82rem;color:var(--text-muted);margin:0 0 8px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;">
+        Your verification link
+      </p>
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+        <code id="verifyUrl" style="font-size:0.75rem;color:var(--accent);word-break:break-all;flex:1;">{{ verify_url }}</code>
+        <button onclick="copyLink()" class="btn-sm-outline" id="copyBtn" style="white-space:nowrap;flex-shrink:0;">Copy</button>
+      </div>
+    </div>
+
+    <p style="margin-top:24px;font-size:0.85rem;color:var(--text-muted);">
+      You can <a href="/dashboard" style="color:var(--accent);">skip for now</a> and verify later from your dashboard.
+    </p>
+  </div>
+</div>
+
+<script>
+function copyLink() {
+  const url = document.getElementById('verifyUrl').textContent;
+  navigator.clipboard.writeText(url).then(function() {
+    const btn = document.getElementById('copyBtn');
+    btn.textContent = 'Copied!';
+    setTimeout(function() { btn.textContent = 'Copy'; }, 2000);
+  });
+}
+</script>
+{% endblock %}

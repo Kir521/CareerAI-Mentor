@@ -10,6 +10,14 @@ if (sessionStorage.getItem('dashboardStale') === '1') {
 {% endblock %}
 {% block content %}
 <div class="page-container">
+
+  {% if not current_user.is_verified %}
+  <div class="verify-banner">
+    <span>✉️ Your email is not verified yet.</span>
+    <a href="/verify-email-pending" class="verify-banner-btn">Verify Now →</a>
+  </div>
+  {% endif %}
+
   <div class="page-header">
     <div>
       <h1 class="page-title">My Dashboard</h1>

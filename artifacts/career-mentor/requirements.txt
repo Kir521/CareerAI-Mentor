@@ -5,3 +5,4 @@ flask-cors>=6.0.0
 fpdf2>=2.8.0
 itsdangerous>=2.2.0
 google-genai>=2.7.0
+gunicorn==23.0.0
